@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copilot Studio New Orchestrator Dashboard</title>
+  <link rel="icon" href="data:,">
+  <script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+  </script>
+  <style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+
+    a {
+      color: var(--cp-link);
+    }
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-main,
+    .hero-side,
+    .card,
+    .panel,
+    .flow-card,
+    .inspector,
+    .pill-card,
+    .reference-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      box-shadow: 0 0 2px color-mix(in srgb, var(--cp-text) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--cp-text) 14%, transparent);
+    }
+
+    .hero-main {
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -100px auto;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: var(--cp-accent-soft);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      position: relative;
+      margin: 18px 0 16px;
+      font-size: clamp(36px, 5vw, 68px);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      max-width: 980px;
+      z-index: 1;
+    }
+
+    .lead {
+      position: relative;
+      max-width: 880px;
+      color: var(--cp-text-muted);
+      font-size: 18px;
+      z-index: 1;
+    }
+
+    .hero-actions {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+      z-index: 1;
+    }
+
+    .button {
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 10px 14px;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .button.primary {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+    }
+
+    .button:hover,
+    .button:focus-visible {
+      border-color: var(--cp-accent);
+      outline: none;
+    }
+
+    .hero-side {
+      padding: 24px;
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+    }
+
+    .status-row strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .status-row span {
+      color: var(--cp-text-muted);
+      font-size: 12px;
+    }
+
+    .signal {
+      display: inline-flex;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cp-success);
+      box-shadow: 0 0 0 4px var(--cp-highlight);
+      flex: 0 0 auto;
+    }
+
+    .signal.warning {
+      background: var(--cp-warning);
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      margin-bottom: 24px;
+      background: var(--cp-panel-strong);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      overflow-x: auto;
+      backdrop-filter: blur(12px);
+    }
+
+    .nav a {
+      white-space: nowrap;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 0.625rem;
+      color: var(--cp-text-muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav a:hover {
+      color: var(--cp-text);
+      background: var(--cp-surface-soft);
+    }
+
+    .section {
+      margin: 28px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 0;
+    }
+
+    .section-header p {
+      color: var(--cp-text-muted);
+      max-width: 600px;
+      margin-bottom: 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card,
+    .panel,
+    .flow-card,
+    .pill-card,
+    .reference-card {
+      padding: 20px;
+    }
+
+    .metric {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .metric .value {
+      font-size: 44px;
+      line-height: 1;
+      letter-spacing: -0.06em;
+      color: var(--cp-accent);
+      font-weight: 800;
+    }
+
+    .metric .label {
+      color: var(--cp-text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card h3,
+    .panel h3,
+    .flow-card h3,
+    .pill-card h3,
+    .reference-card h3 {
+      font-size: 20px;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .card p,
+    .panel p,
+    .flow-card p,
+    .pill-card p,
+    .reference-card p {
+      color: var(--cp-text-muted);
+      margin-bottom: 0;
+    }
+
+    .orchestrator {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .pipeline {
+      padding: 20px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      box-shadow: 0 0 2px color-mix(in srgb, var(--cp-text) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--cp-text) 14%, transparent);
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(120px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .stage {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      min-height: 180px;
+      padding: 14px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface-soft);
+      cursor: pointer;
+      text-align: left;
+      color: var(--cp-text);
+      font: inherit;
+    }
+
+    .stage:hover,
+    .stage.active,
+    .stage:focus-visible {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+      outline: none;
+    }
+
+    .stage-number {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 800;
+    }
+
+    .stage strong {
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .stage span {
+      color: var(--cp-text-muted);
+      font-size: 13px;
+    }
+
+    .inspector {
+      padding: 20px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .inspector .tag {
+      justify-self: start;
+      padding: 6px 10px;
+      border-radius: 0.625rem;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 10px;
+      padding: 0;
+      margin: 16px 0 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 10px;
+      color: var(--cp-text-muted);
+    }
+
+    .check-list li::before {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: var(--cp-accent-fg);
+      background: var(--cp-success);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .compare-column {
+      padding: 20px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+    }
+
+    .compare-column.highlight {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+    }
+
+    .compare-column ul {
+      display: grid;
+      gap: 10px;
+      padding-left: 18px;
+      color: var(--cp-text-muted);
+    }
+
+    .harness {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .harness-center {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      padding: 24px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      box-shadow: 0 0 2px color-mix(in srgb, var(--cp-text) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--cp-text) 14%, transparent);
+      overflow: hidden;
+    }
+
+    .harness-center::before,
+    .harness-center::after {
+      content: "";
+      position: absolute;
+      border: 1px solid var(--cp-border);
+      border-radius: 50%;
+    }
+
+    .harness-center::before {
+      width: 300px;
+      height: 300px;
+      background: var(--cp-highlight);
+    }
+
+    .harness-center::after {
+      width: 210px;
+      height: 210px;
+      background: var(--cp-surface);
+    }
+
+    .core {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      gap: 8px;
+      width: 170px;
+      height: 170px;
+      padding: 16px;
+      border-radius: 50%;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .core small {
+      display: block;
+      font-weight: 600;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .pill-card {
+      min-height: 124px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .code-panel {
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      overflow: auto;
+    }
+
+    pre {
+      margin: 0;
+      color: var(--cp-text);
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text-muted);
+      border-radius: 0.625rem;
+      padding: 8px 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active,
+    .tab:hover,
+    .tab:focus-visible {
+      border-color: var(--cp-accent);
+      color: var(--cp-text);
+      background: var(--cp-accent-soft);
+      outline: none;
+    }
+
+    .scenario-body {
+      min-height: 300px;
+    }
+
+    .scenario-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .scenario-explain {
+      padding: 16px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface-soft);
+    }
+
+    .scenario-explain p {
+      color: var(--cp-text-muted);
+    }
+
+    .flow-meta {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .meta-row {
+      padding: 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+    }
+
+    .meta-row strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--cp-text);
+    }
+
+    .meta-row span {
+      color: var(--cp-text-muted);
+      font-size: 14px;
+    }
+
+    .architecture-flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .flow-step {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+    }
+
+    .flow-step-number {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 800;
+    }
+
+    .flow-step h4 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .flow-step p {
+      margin: 0;
+      color: var(--cp-text-muted);
+      font-size: 14px;
+    }
+
+    .flow-arrow {
+      display: flex;
+      justify-content: center;
+      color: var(--cp-accent);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .footer {
+      margin-top: 32px;
+      padding: 20px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-panel);
+      color: var(--cp-text-muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1180px) {
+      .hero,
+      .orchestrator,
+      .harness {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grid.four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 16px;
+      }
+
+      .hero-main {
+        padding: 24px;
+      }
+
+      .stage-grid,
+      .grid.four,
+      .grid.three,
+      .grid.two,
+      .compare,
+      .scenario-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" id="top">
+      <div class="hero-main">
+        <span class="eyebrow">Copilot Studio new experience</span>
+        <h1>Generative orchestrator under the hood</h1>
+        <p class="lead">A customer-facing dashboard that explains why the new Copilot Studio experience is powerful: the agent is no longer limited to fixed trigger phrases. It can interpret intent, select knowledge, topics, tools, flows, and other agents, then produce a grounded response or action inside enterprise controls.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#orchestrator">Explore the loop</a>
+          <a class="button" href="#harness">View the governed harness</a>
+          <a class="button" href="#talktrack">Presenter talk track</a>
+        </div>
+      </div>
+      <aside class="hero-side" aria-label="Dashboard summary">
+        <div class="status-row">
+          <div>
+            <strong>Default pattern</strong>
+            <span>New agents use generative orchestration by default</span>
+          </div>
+          <span class="signal" aria-hidden="true"></span>
+        </div>
+        <div class="status-row">
+          <div>
+            <strong>Selection model</strong>
+            <span>Chooses tools, topics, knowledge, and agents by description</span>
+          </div>
+          <span class="signal" aria-hidden="true"></span>
+        </div>
+        <div class="status-row">
+          <div>
+            <strong>Enterprise posture</strong>
+            <span>Works with identity, DLP, managed environments, and auditability</span>
+          </div>
+          <span class="signal warning" aria-hidden="true"></span>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="nav" aria-label="Page sections">
+      <a href="#why">Why powerful</a>
+      <a href="#orchestrator">Under the hood</a>
+      <a href="#classic">Classic vs generative</a>
+      <a href="#harness">Governed agent harness</a>
+      <a href="#scenarios">Ares scenarios</a>
+      <a href="#talktrack">Talk track</a>
+      <a href="#references">References</a>
+    </nav>
+
+    <section class="section" id="why">
+      <div class="section-header">
+        <h2>Why this is powerful</h2>
+        <p>The new experience turns Copilot Studio from a scripted bot builder into a governed agent platform that can reason over goals, enterprise context, and available actions.</p>
+      </div>
+      <div class="grid four">
+        <article class="card">
+          <div class="metric">
+            <div>
+              <div class="label">Selection</div>
+              <div class="value">1</div>
+            </div>
+          </div>
+          <h3>Intent-led selection</h3>
+          <p>The orchestrator maps the user's goal to the right topics, tools, knowledge sources, and connected agents using names, descriptions, inputs, outputs, and context.</p>
+        </article>
+        <article class="card">
+          <div class="metric">
+            <div>
+              <div class="label">Composition</div>
+              <div class="value">N</div>
+            </div>
+          </div>
+          <h3>Multi-step action</h3>
+          <p>Instead of choosing only one path, the agent can combine multiple capabilities in sequence: retrieve, ask for missing inputs, call a flow, and summarize the result.</p>
+        </article>
+        <article class="card">
+          <div class="metric">
+            <div>
+              <div class="label">Grounding</div>
+              <div class="value">RAG</div>
+            </div>
+          </div>
+          <h3>Proactive knowledge use</h3>
+          <p>With generative orchestration, knowledge is not just fallback. The agent can proactively search knowledge sources when they are relevant to the user request.</p>
+        </article>
+        <article class="card">
+          <div class="metric">
+            <div>
+              <div class="label">Control</div>
+              <div class="value">GOV</div>
+            </div>
+          </div>
+          <h3>Governed autonomy</h3>
+          <p>The agent can respond to user messages or event triggers, but still operates within instructions, permissions, DLP policy, managed environments, and human approvals.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="orchestrator">
+      <div class="section-header">
+        <h2>Orchestrator loop</h2>
+        <p>Click each stage to explain what happens under the hood when a user asks a question or an event trigger fires.</p>
+      </div>
+      <div class="orchestrator">
+        <div class="pipeline">
+          <div class="stage-grid" role="list" aria-label="Generative orchestrator stages">
+            <button class="stage active" data-stage="intent" role="listitem">
+              <span class="stage-number">1</span>
+              <strong>Interpret goal</strong>
+              <span>Understand intent, context, and conversation history.</span>
+            </button>
+            <button class="stage" data-stage="plan" role="listitem">
+              <span class="stage-number">2</span>
+              <strong>Plan response</strong>
+              <span>Decide which capabilities might be needed.</span>
+            </button>
+            <button class="stage" data-stage="select" role="listitem">
+              <span class="stage-number">3</span>
+              <strong>Select capabilities</strong>
+              <span>Choose topics, tools, knowledge, and agents.</span>
+            </button>
+            <button class="stage" data-stage="ask" role="listitem">
+              <span class="stage-number">4</span>
+              <strong>Ask for missing inputs</strong>
+              <span>Generate clarifying questions when required.</span>
+            </button>
+            <button class="stage" data-stage="act" role="listitem">
+              <span class="stage-number">5</span>
+              <strong>Act and observe</strong>
+              <span>Call tools or flows, then inspect returned results.</span>
+            </button>
+            <button class="stage" data-stage="answer" role="listitem">
+              <span class="stage-number">6</span>
+              <strong>Compose answer</strong>
+              <span>Summarize grounded outputs into a user response.</span>
+            </button>
+          </div>
+        </div>
+        <aside class="inspector" aria-live="polite">
+          <span class="tag" id="stageTag">Stage 1</span>
+          <h3 id="stageTitle">Interpret goal</h3>
+          <p id="stageText">The orchestrator evaluates the user's current request with available conversation context. This is what lets the agent answer follow-up questions and avoid asking for information it already has.</p>
+          <ul class="check-list" id="stageChecks">
+            <li>Reads the active user message or event trigger.</li>
+            <li>Uses prior conversation context where relevant.</li>
+            <li>Frames the business goal before choosing actions.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="classic">
+      <div class="section-header">
+        <h2>Classic chatbot vs new agent experience</h2>
+        <p>The easiest customer explanation: classic orchestration routes to a known path; generative orchestration dynamically assembles the right path.</p>
+      </div>
+      <div class="compare">
+        <article class="compare-column">
+          <span class="eyebrow">Classic orchestration</span>
+          <h3>Best for deterministic control</h3>
+          <ul>
+            <li>Matches user queries to trigger phrases.</li>
+            <li>Usually selects one authored topic.</li>
+            <li>Tools are called explicitly from inside a topic.</li>
+            <li>Knowledge is often fallback or explicitly invoked.</li>
+            <li>Author designs each question and response node.</li>
+          </ul>
+        </article>
+        <article class="compare-column highlight">
+          <span class="eyebrow">Generative orchestration</span>
+          <h3>Best for agentic work</h3>
+          <ul>
+            <li>Selects topics by description and purpose.</li>
+            <li>Can combine topics, tools, knowledge, and other agents.</li>
+            <li>Chooses tools based on name, description, and parameters.</li>
+            <li>Proactively searches knowledge to answer the query.</li>
+            <li>Can generate questions for missing inputs and compose responses.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="harness">
+      <div class="section-header">
+        <h2>Governed agent harness</h2>
+        <p>The orchestrator is the agent's brain. The harness is the enterprise control layer around it: where the agent can work, what data it can use, which actions it can take, when a human must approve, and how IT can monitor it.</p>
+      </div>
+      <div class="harness">
+        <div class="side-stack">
+          <article class="pill-card">
+            <span class="pill">Where work starts</span>
+            <h3>Users and business events</h3>
+            <p>A request can start in Teams, Microsoft 365 Copilot, a web app, an email, a Dataverse change, a schedule, or a webhook.</p>
+          </article>
+          <article class="pill-card">
+            <span class="pill">What the agent knows</span>
+            <h3>Grounded business context</h3>
+            <p>The agent uses approved knowledge from SharePoint, Dataverse, Graph, AI Search, Fabric, files, and relevant conversation context.</p>
+          </article>
+          <article class="pill-card">
+            <span class="pill">What the agent can do</span>
+            <h3>Approved actions</h3>
+            <p>The agent can call connectors, agent flows, custom APIs, MCP-style tools, and other agents only when those capabilities are registered and allowed.</p>
+          </article>
+        </div>
+        <div class="harness-center">
+          <div class="core">
+            <div>Orchestrator</div>
+            <small>the brain: plan · select · act · answer</small>
+          </div>
+        </div>
+        <div class="side-stack">
+          <article class="pill-card">
+            <span class="pill">What the agent is allowed to do</span>
+            <h3>Security boundaries</h3>
+            <p>Managed Environments, DLP, connection references, Entra groups, least privilege, tenant isolation, and Purview audit define the boundaries.</p>
+          </article>
+          <article class="pill-card">
+            <span class="pill">When people stay in control</span>
+            <h3>Human approval</h3>
+            <p>Sensitive writes, outbound messages, investor communications, and high-impact decisions can require explicit human review before execution.</p>
+          </article>
+          <article class="pill-card">
+            <span class="pill">How IT proves it works</span>
+            <h3>Monitoring and improvement</h3>
+            <p>Activity map testing, analytics, Application Insights, feedback, evaluation, and production monitoring show what happened and how to improve it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="scenarios">
+      <div class="section-header">
+        <h2>Ares-ready scenario lens</h2>
+        <p>Use these tabs to explain each use case as an architecture flow: business trigger, orchestrator decision, grounding and tools, governed action, and customer outcome.</p>
+      </div>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Ares scenarios">
+          <button class="tab active" data-scenario="deal" role="tab" aria-selected="true">Deal pipeline</button>
+          <button class="tab" data-scenario="diligence" role="tab" aria-selected="false">Due diligence</button>
+          <button class="tab" data-scenario="investor" role="tab" aria-selected="false">Investor comms</button>
+          <button class="tab" data-scenario="portfolio" role="tab" aria-selected="false">Portfolio reporting</button>
+        </div>
+        <div class="scenario-body" id="scenarioBody">
+          <div class="scenario-layout">
+            <div class="scenario-explain">
+              <h3>Deal pipeline automation</h3>
+              <p>When a new opportunity arrives, the agent turns unstructured deal intake into a governed pipeline update. The orchestrator classifies the request, extracts deal entities, selects the right CRM or Dataverse action, and routes a team notification.</p>
+              <div class="flow-meta">
+                <div class="meta-row"><strong>Real-life example</strong><span>An investment professional forwards a founder email about a potential credit opportunity. The agent extracts the company, sector, deal size, sponsor, source, and urgency, checks for a possible duplicate, creates or updates the pipeline record, and posts a clean summary to the deal team.</span></div>
+                <div class="meta-row"><strong>Customer value</strong><span>Faster sourcing-to-screening and more consistent, deduplicated pipeline data.</span></div>
+                <div class="meta-row"><strong>Governance point</strong><span>DLP and connection references bound where the agent can write.</span></div>
+              </div>
+            </div>
+            <div class="architecture-flow">
+              <div class="flow-step"><span class="flow-step-number">1</span><div><h4>Outlook trigger</h4><p>New deal email or submission arrives.</p></div></div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step"><span class="flow-step-number">2</span><div><h4>Orchestrator classifies intent</h4><p>Extracts company, sector, sponsor, geography, source, and urgency.</p></div></div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step"><span class="flow-step-number">3</span><div><h4>CRM or Dataverse action</h4><p>Calls approved connector or agent flow to upsert the pipeline record.</p></div></div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step"><span class="flow-step-number">4</span><div><h4>Teams notification</h4><p>Posts structured summary, owner, next step, and link to the record.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="talktrack">
+      <div class="section-header">
+        <h2>Presenter talk track</h2>
+        <p>A concise customer-facing explanation you can use when explaining the new orchestrator.</p>
+      </div>
+      <div class="grid two">
+        <article class="code-panel">
+          <pre>Customer framing:
+"The new Copilot Studio experience moves us from scripted bots to governed agents. The orchestrator does not just wait for a trigger phrase. It interprets the user's goal, looks at the available topics, tools, knowledge sources, and connected agents, then assembles the right path to answer or act."</pre>
+        </article>
+        <article class="code-panel">
+          <pre>Why it matters:
+"For Ares, this is powerful because the same agent can retrieve data-room content, call a workflow, ask for missing inputs, draft a response, route approval, and log the outcome. The intelligence is in the orchestration, but the trust comes from the harness: identity, permissions, DLP, audit, and human approval."</pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="references">
+      <div class="section-header">
+        <h2>Microsoft references</h2>
+        <p>Use these official articles as source material when presenting the concepts.</p>
+      </div>
+      <div class="grid two">
+        <article class="reference-card">
+          <h3>Use generative orchestration in Copilot Studio</h3>
+          <p>Explains generative versus classic orchestration, default behavior for new agents, selecting tools/topics/knowledge/agents, autonomous event response, and activity map testing.</p>
+          <p><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions" target="_blank" rel="noreferrer">Open Microsoft Learn article</a></p>
+        </article>
+        <article class="reference-card">
+          <h3>What is Microsoft Copilot Studio?</h3>
+          <p>Defines agents, flows, instructions, context, knowledge sources, topics, tools, inputs, triggers, and how Copilot Studio creates low-code agent experiences.</p>
+          <p><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio" target="_blank" rel="noreferrer">Open Microsoft Learn article</a></p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Prepared as a presentation companion artifact. Roadmap and preview capabilities should be validated against current Microsoft product documentation and tenant availability before customer commitment.
+    </footer>
+  </main>
+
+  <script>
+    const stageData = {
+      intent: {
+        tag: "Stage 1",
+        title: "Interpret goal",
+        text: "The orchestrator evaluates the user's current request with available conversation context. This is what lets the agent answer follow-up questions and avoid asking for information it already has.",
+        checks: [
+          "Reads the active user message or event trigger.",
+          "Uses prior conversation context where relevant.",
+          "Frames the business goal before choosing actions."
+        ]
+      },
+      plan: {
+        tag: "Stage 2",
+        title: "Plan response",
+        text: "The agent forms a candidate plan: answer directly, retrieve knowledge, invoke a topic, call a tool, delegate to another agent, or combine several of these.",
+        checks: [
+          "Supports multi-intent user requests.",
+          "Plans across authored and generative capabilities.",
+          "Balances answer quality with available controls."
+        ]
+      },
+      select: {
+        tag: "Stage 3",
+        title: "Select capabilities",
+        text: "Generative orchestration selects capabilities by names, descriptions, parameters, and relevance. Good descriptions become the routing fabric for the agent.",
+        checks: [
+          "Selects topics by purpose, not trigger phrases only.",
+          "Chooses tools by name, description, inputs, and outputs.",
+          "Can proactively search knowledge sources."
+        ]
+      },
+      ask: {
+        tag: "Stage 4",
+        title: "Ask for missing inputs",
+        text: "If a selected tool, topic, or flow requires information that is missing, the agent can generate a clarifying question instead of failing or following a brittle script.",
+        checks: [
+          "Identifies required inputs.",
+          "Prompts the user naturally.",
+          "Keeps the conversation moving without over-authoring."
+        ]
+      },
+      act: {
+        tag: "Stage 5",
+        title: "Act and observe",
+        text: "The orchestrator calls selected tools, flows, topics, knowledge, or agents in sequence, then observes the outputs before deciding the next step.",
+        checks: [
+          "Supports tool chaining.",
+          "Combines retrieval with transaction steps.",
+          "Runs only within configured permissions and policies."
+        ]
+      },
+      answer: {
+        tag: "Stage 6",
+        title: "Compose grounded answer",
+        text: "The agent summarizes the information returned from selected capabilities into a response. The answer can include grounded content, workflow results, or a request for human approval.",
+        checks: [
+          "Synthesizes across multiple sources.",
+          "Can return topic outputs as context.",
+          "Presents a final answer or governed next action."
+        ]
+      }
+    };
+
+    const scenarioData = {
+      deal: {
+        title: "Deal pipeline automation",
+        text: "When a new opportunity arrives, the agent turns unstructured deal intake into a governed pipeline update. The orchestrator classifies the request, extracts deal entities, selects the right CRM or Dataverse action, and routes a team notification.",
+        example: "An investment professional forwards a founder email about a potential credit opportunity. The agent extracts the company, sector, deal size, sponsor, source, and urgency, checks for a possible duplicate, creates or updates the pipeline record, and posts a clean summary to the deal team.",
+        value: "Faster sourcing-to-screening and more consistent, deduplicated pipeline data.",
+        guardrail: "DLP and connection references bound where the agent can write.",
+        steps: [
+          ["Outlook trigger", "New deal email or submission arrives."],
+          ["Orchestrator classifies intent", "Extracts company, sector, sponsor, geography, source, and urgency."],
+          ["CRM or Dataverse action", "Calls approved connector or agent flow to upsert the pipeline record."],
+          ["Teams notification", "Posts structured summary, owner, next step, and link to the record."]
+        ]
+      },
+      diligence: {
+        title: "Due diligence coordination",
+        text: "The agent helps diligence teams navigate large data rooms and coordinate follow-ups. The orchestrator grounds on approved documents, extracts findings, creates task records, and flags potential risk signals for review.",
+        example: "A deal team receives 300 documents in a SharePoint data room. The agent summarizes leases, debt schedules, customer concentration, and open legal questions, then creates follow-up tasks for Finance, Legal, and Operations with links back to the source documents.",
+        value: "Shorter diligence cycles, better coverage, and earlier visibility into risk themes.",
+        guardrail: "Security-trimmed retrieval respects data-room permissions and avoids over-sharing.",
+        steps: [
+          ["Data-room source", "SharePoint folders or approved document repositories hold diligence materials."],
+          ["Ground and retrieve", "Azure AI Search or SharePoint retrieval returns relevant, permission-trimmed evidence."],
+          ["Summarize and extract", "The agent extracts obligations, risks, open questions, and owners."],
+          ["Track and chase", "Dataverse and Power Automate create follow-up tasks and reminders."],
+          ["Risk notification", "Teams or Outlook surfaces issues that require deal-team attention."]
+        ]
+      },
+      investor: {
+        title: "Investor communication workflow",
+        text: "The agent accelerates LP responsiveness without removing human judgment. The orchestrator retrieves approved content, drafts a response, routes it for approval, and only sends after explicit review.",
+        example: "An LP asks for the latest fund commentary and exposure detail. The agent retrieves only approved investor materials, drafts a response with the right language, sends it to the relationship owner for approval, and logs the final communication after it is sent.",
+        value: "More consistent investor responses and faster turnaround while keeping people accountable.",
+        guardrail: "No outbound investor communication is sent without human approval.",
+        steps: [
+          ["LP request", "Request arrives through Outlook, Teams, or a service queue."],
+          ["Retrieve approved content", "Agent grounds on approved SharePoint libraries, FAQs, disclosures, and prior materials."],
+          ["Draft response", "Generative orchestration composes a contextual draft with sourced content."],
+          ["Approval flow", "Power Automate routes the draft to the right reviewer or relationship owner."],
+          ["Send and log", "After approval, Outlook sends the message and the interaction is logged."]
+        ]
+      },
+      portfolio: {
+        title: "Portfolio reporting automation",
+        text: "The agent supports recurring reporting and exception monitoring. The orchestrator responds to a schedule or data change, aggregates KPIs from the preferred data platform, drafts a report pack, and alerts on exceptions.",
+        example: "At month-end, the agent pulls portfolio KPIs from the validated data platform, drafts variance commentary, highlights a covenant threshold issue, routes the pack for analyst review, and notifies the coverage team before the operating review.",
+        value: "Timelier reporting, proactive exception handling, and more analyst time for interpretation.",
+        guardrail: "Runs within scoped permissions, with telemetry and audit trails for every automated action.",
+        steps: [
+          ["Schedule or data change", "Monthly close, portfolio update, covenant data refresh, or threshold event starts the run."],
+          ["Aggregate KPIs", "Agent tools query Fabric, Azure data services, Databricks, Dataverse, or the validated Ares data estate."],
+          ["Compile narrative", "Foundry model or configured prompt drafts commentary, variances, and key movement explanations."],
+          ["Review pack", "Human reviewer approves the report pack before distribution."],
+          ["Alert exceptions", "Teams or Outlook notifies stakeholders of covenant, liquidity, or performance exceptions."]
+        ]
+      }
+    };
+
+    function renderChecks(items) {
+      return items.map((item) => `<li>${item}</li>`).join("");
+    }
+
+    function renderScenario(data) {
+      const steps = data.steps.map((step, index) => {
+        const arrow = index < data.steps.length - 1 ? '<div class="flow-arrow">↓</div>' : "";
+        return `<div class="flow-step"><span class="flow-step-number">${index + 1}</span><div><h4>${step[0]}</h4><p>${step[1]}</p></div></div>${arrow}`;
+      }).join("");
+
+      return `
+        <div class="scenario-layout">
+          <div class="scenario-explain">
+            <h3>${data.title}</h3>
+            <p>${data.text}</p>
+            <div class="flow-meta">
+              <div class="meta-row"><strong>Real-life example</strong><span>${data.example}</span></div>
+              <div class="meta-row"><strong>Customer value</strong><span>${data.value}</span></div>
+              <div class="meta-row"><strong>Governance point</strong><span>${data.guardrail}</span></div>
+            </div>
+          </div>
+          <div class="architecture-flow">${steps}</div>
+        </div>`;
+    }
+
+    document.querySelectorAll(".stage").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.stage;
+        const data = stageData[key];
+        document.querySelectorAll(".stage").forEach((stage) => stage.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById("stageTag").textContent = data.tag;
+        document.getElementById("stageTitle").textContent = data.title;
+        document.getElementById("stageText").textContent = data.text;
+        document.getElementById("stageChecks").innerHTML = renderChecks(data.checks);
+      });
+    });
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.scenario;
+        const data = scenarioData[key];
+        document.querySelectorAll(".tab").forEach((tab) => {
+          tab.classList.remove("active");
+          tab.setAttribute("aria-selected", "false");
+        });
+        button.classList.add("active");
+        button.setAttribute("aria-selected", "true");
+        document.getElementById("scenarioBody").innerHTML = renderScenario(data);
+      });
+    });
+  </script>
+</body>
+</html>

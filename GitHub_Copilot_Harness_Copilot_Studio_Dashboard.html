@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitHub Copilot Harness in Copilot Studio Dashboard</title>
+  <script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+  </script>
+  <style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, var(--cp-highlight), transparent 32rem),
+        linear-gradient(180deg, var(--cp-bg-elevated), var(--cp-bg));
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+
+    a {
+      color: var(--cp-link);
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 18rem minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 1.25rem;
+      border-right: 1px solid var(--cp-border);
+      background: var(--cp-panel-strong);
+      overflow: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle,
+    .muted,
+    .metric-label,
+    .source-note,
+    .timeline-card p,
+    .comparison-table td,
+    .card p,
+    .signal-copy {
+      color: var(--cp-text-muted);
+    }
+
+    .nav {
+      display: grid;
+      gap: 0.25rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .nav a {
+      display: flex;
+      gap: 0.625rem;
+      align-items: center;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 0.625rem;
+      color: var(--cp-text-muted);
+      font-size: 0.9375rem;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--cp-text);
+      background: var(--cp-accent-soft);
+      border-color: var(--cp-border);
+    }
+
+    .nav-number {
+      min-width: 1.75rem;
+      color: var(--cp-accent);
+      font-size: 0.8125rem;
+      font-weight: 800;
+    }
+
+    .source-note {
+      padding: 0.75rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      font-size: 0.8125rem;
+    }
+
+    .content {
+      min-width: 0;
+      padding: 1.5rem;
+    }
+
+    .hero,
+    .panel,
+    .card,
+    .metric,
+    .timeline-card,
+    .inspector,
+    .comparison,
+    .signal,
+    .decision-card {
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      box-shadow: 0 0 2px var(--cp-border), 0 1px 2px var(--cp-border);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 0.85fr);
+      gap: 1.5rem;
+      overflow: hidden;
+      padding: 2rem;
+      background: var(--cp-panel-strong);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.875rem;
+      padding: 0.375rem 0.625rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 55rem;
+      margin-bottom: 1rem;
+      font-size: clamp(2.4rem, 5vw, 4.75rem);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    h2 {
+      margin-bottom: 0.75rem;
+      font-size: clamp(1.75rem, 3vw, 2.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    h3 {
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.025em;
+    }
+
+    .lead {
+      max-width: 52rem;
+      color: var(--cp-text-muted);
+      font-size: 1.125rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .button,
+    .scenario-tab {
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 0.625rem 0.875rem;
+      background: var(--cp-surface-soft);
+      color: var(--cp-text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .button.primary,
+    .scenario-tab.active {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+    }
+
+    .button:hover,
+    .scenario-tab:hover,
+    .button:focus-visible,
+    .scenario-tab:focus-visible {
+      border-color: var(--cp-accent);
+      outline: none;
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.875rem;
+    }
+
+    .metric {
+      padding: 1rem;
+      background: var(--cp-surface-soft);
+    }
+
+    .metric-value {
+      display: block;
+      color: var(--cp-accent);
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .metric-label {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    .section {
+      margin-top: 1.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1rem;
+    }
+
+    .section-header p {
+      max-width: 44rem;
+      margin-bottom: 0;
+      color: var(--cp-text-muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .grid.four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card,
+    .panel,
+    .comparison,
+    .inspector,
+    .decision-card {
+      padding: 1.25rem;
+    }
+
+    .card-number {
+      display: inline-grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      margin-bottom: 0.75rem;
+      border-radius: 0.625rem;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-weight: 800;
+    }
+
+    .architecture {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+
+    .stage {
+      position: relative;
+      padding: 1rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface-soft);
+      min-height: 10rem;
+    }
+
+    .stage::after {
+      content: ">";
+      position: absolute;
+      top: 50%;
+      right: -0.65rem;
+      transform: translateY(-50%);
+      color: var(--cp-accent);
+      font-weight: 800;
+    }
+
+    .stage:last-child::after {
+      content: "";
+    }
+
+    .stage-label {
+      color: var(--cp-accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .stage p {
+      margin: 0.5rem 0 0;
+      color: var(--cp-text-muted);
+      font-size: 0.9375rem;
+    }
+
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-board {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1rem;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .timeline-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--cp-surface-soft);
+    }
+
+    .dot {
+      width: 0.875rem;
+      height: 0.875rem;
+      margin-top: 0.35rem;
+      border-radius: 999px;
+      background: var(--cp-accent);
+    }
+
+    .timeline-card p {
+      margin-bottom: 0;
+      font-size: 0.9375rem;
+    }
+
+    .inspector {
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    .inspector-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .bar-row {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--cp-text-muted);
+      font-size: 0.875rem;
+    }
+
+    .bar-shell {
+      overflow: hidden;
+      height: 0.625rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      background: var(--cp-surface-soft);
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--cp-accent);
+      width: var(--value);
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 0.625rem;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.875rem;
+      border-bottom: 1px solid var(--cp-border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .comparison-table th {
+      background: var(--cp-surface-soft);
+      color: var(--cp-text);
+      font-size: 0.875rem;
+    }
+
+    .comparison-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .signal-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .signal {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--cp-surface-soft);
+    }
+
+    .signal-state {
+      width: 0.75rem;
+      height: 0.75rem;
+      margin-top: 0.4rem;
+      border-radius: 999px;
+      background: var(--cp-success);
+    }
+
+    .signal-state.warn {
+      background: var(--cp-warning);
+    }
+
+    .signal-state.risk {
+      background: var(--cp-danger);
+    }
+
+    .signal-copy {
+      margin-bottom: 0;
+      font-size: 0.9375rem;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .decision-card {
+      display: grid;
+      gap: 0.75rem;
+      align-content: start;
+      background: var(--cp-surface-soft);
+    }
+
+    .decision-card strong {
+      color: var(--cp-accent);
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-panel-strong);
+      color: var(--cp-text-muted);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--cp-border);
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .hero,
+      .scenario-board,
+      .grid.two {
+        grid-template-columns: 1fr;
+      }
+
+      .grid.four,
+      .architecture,
+      .decision-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .content,
+      .hero {
+        padding: 1rem;
+      }
+
+      .nav,
+      .grid.four,
+      .grid.three,
+      .architecture,
+      .decision-grid,
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        display: block;
+      }
+
+      .stage::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Dashboard navigation">
+      <div class="brand">
+        <div class="brand-mark">GH</div>
+        <div>
+          <div class="brand-title">Copilot Harness</div>
+          <div class="brand-subtitle">Copilot Studio dashboard</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="active" href="#overview"><span class="nav-number">01</span>Overview</a>
+        <a href="#architecture"><span class="nav-number">02</span>Runtime model</a>
+        <a href="#why-ghcp"><span class="nav-number">03</span>Why GHCP</a>
+        <a href="#scenarios"><span class="nav-number">04</span>Use cases</a>
+        <a href="#harness-choice"><span class="nav-number">05</span>Harness choice</a>
+        <a href="#governance"><span class="nav-number">06</span>Governance</a>
+        <a href="#readiness"><span class="nav-number">07</span>Readiness</a>
+        <a href="#resources"><span class="nav-number">08</span>Resources</a>
+      </nav>
+      <div class="source-note">
+        Customer discussion artifact based on Microsoft Copilot Studio guidance. Confirm final licensing, billing, and feature availability with current Microsoft documentation.
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="hero" id="overview">
+        <div>
+          <div class="eyebrow">Generally available for production use</div>
+          <h1>GitHub Copilot harness in Copilot Studio</h1>
+          <p class="lead">
+            A customer-ready discussion dashboard for positioning the new harness for complex, autonomous business processes: multi-step work, many data sources, ambiguous decision points, tools, workflows, skills, evaluations, and governed delivery.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#why-ghcp">Why use this harness?</a>
+            <a class="button" href="#scenarios">Explore business-process patterns</a>
+            <a class="button" href="#harness-choice">Compare harness options</a>
+            <a class="button" href="https://techcommunity.microsoft.com/blog/copilot-studio-blog/more-powerful-agents-and-workflows-for-autonomous-business-processes-introducing/4542969" target="_blank" rel="noreferrer">Open source guide</a>
+          </div>
+        </div>
+        <div class="hero-side" aria-label="Executive summary metrics">
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric-value">3</span>
+              <span class="metric-label">Copilot Studio harness choices</span>
+            </div>
+            <div class="metric">
+              <span class="metric-value">GA</span>
+              <span class="metric-label">Production-ready GitHub Copilot harness</span>
+            </div>
+            <div class="metric">
+              <span class="metric-value">Loop</span>
+              <span class="metric-label">Plan, act, validate, retry, approve</span>
+            </div>
+            <div class="metric">
+              <span class="metric-value">Usage</span>
+              <span class="metric-label">Billing based on model, tools, context, runtime</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Core message</h3>
+            <p class="muted">The model supplies reasoning; the harness supplies execution control. Copilot Studio now exposes a GitHub Copilot-powered harness for long-horizon work that needs tool use, workflow orchestration, validation, and enterprise lifecycle management.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="architecture">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Runtime model</div>
+            <h2>From user goal to controlled autonomous workflow</h2>
+          </div>
+          <p>The new harness brings the coding-agent style loop into Copilot Studio: reason over the goal, create a plan, use approved tools and agents, validate outputs, recover from failures, and emit rich deliverables.</p>
+        </div>
+        <div class="architecture" aria-label="Harness architecture stages">
+          <div class="stage">
+            <div class="stage-label">Goal</div>
+            <h3>Business request</h3>
+            <p>Maker-defined instructions, user intent, organizational context, and success criteria enter the agent.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Reason</div>
+            <h3>Frontier model</h3>
+            <p>Advanced reasoning models plan through ambiguous decision points and long-horizon tasks.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Control</div>
+            <h3>Harness loop</h3>
+            <p>The harness tracks state, sequences steps, calls skills, retries safely, and handles approvals.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Act</div>
+            <h3>Tools and workflows</h3>
+            <p>Connectors, workflow nodes, agents in other platforms, file analysis, code analysis, and knowledge sources are invoked as needed.</p>
+          </div>
+          <div class="stage">
+            <div class="stage-label">Govern</div>
+            <h3>Evaluate and operate</h3>
+            <p>Workflow evals, lifecycle controls, telemetry, billing visibility, and governance make the work manageable.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Maker experience</div>
+            <h2>What changes for Copilot Studio builders</h2>
+          </div>
+          <p>Build experiences move from topic-only conversation design toward agentic process design with visual workflows, testing, and natural language authoring.</p>
+        </div>
+        <div class="grid four">
+          <article class="card">
+            <span class="card-number">1</span>
+            <h3>Agent designer</h3>
+            <p>Author instructions, skills, tools, knowledge, and agent behavior in a more intuitive maker surface while keeping lifecycle controls.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">2</span>
+            <h3>Workflow designer</h3>
+            <p>Use a visual canvas to understand and edit workflows, add agent nodes, and design multi-step process execution.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">3</span>
+            <h3>Evaluations</h3>
+            <p>Run workflow evals and test conversations to check quality, tool behavior, and decision reliability before production use.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">4</span>
+            <h3>Natural language authoring</h3>
+            <p>Describe the business goal and assemble the right mix of agents and workflows through a multi-turn maker conversation as the experience rolls forward.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="why-ghcp">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Why GitHub Copilot harness</div>
+            <h2>Use it when a chatbot is not enough</h2>
+          </div>
+          <p>The GitHub Copilot harness is the right choice when the agent must complete work, not just answer questions. It adds an agentic loop that can plan, use tools, evaluate progress, recover from errors, and produce a business-ready outcome.</p>
+        </div>
+        <div class="grid four">
+          <article class="card">
+            <span class="card-number">A</span>
+            <h3>Complex business process</h3>
+            <p>Use it for work that spans multiple steps, systems, documents, policies, and approvals.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">B</span>
+            <h3>Reasoning plus action</h3>
+            <p>Use it when the agent needs latest chat and reasoning models, skills, memory, integrated AI workflows, and tool execution.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">C</span>
+            <h3>Agentic loop</h3>
+            <p>Use it when the agent must plan, execute, validate, retry, ask for approval, and continue until the outcome is complete.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">D</span>
+            <h3>Customer or employee scale</h3>
+            <p>Use it for agents that may be published to internal teams or external customers and need governed operational controls.</p>
+          </article>
+        </div>
+        <div class="grid two section">
+          <div class="decision-card">
+            <strong>Use GitHub Copilot harness when</strong>
+            <p class="muted">The scenario is a business process, has ambiguous decisions, needs multiple tools or workflows, requires deep reasoning or Work IQ-style organizational context, and must return a complete multi-part deliverable.</p>
+          </div>
+          <div class="decision-card">
+            <strong>Use Chat or Standard harness when</strong>
+            <p class="muted">The scenario is primarily Q&A, M365 Copilot Chat customization, or a predictable rules-based conversation with repeatable topics and limited autonomous action.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="scenarios">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Scenario cockpit</div>
+            <h2>Where the GitHub Copilot harness fits best</h2>
+          </div>
+          <p>Select a scenario to see the agentic loop, operating signals, and expected value pattern.</p>
+        </div>
+        <div class="panel">
+          <div class="scenario-tabs" role="tablist" aria-label="Business scenarios">
+            <button class="scenario-tab active" type="button" data-scenario="claims">Claims exception handling</button>
+            <button class="scenario-tab" type="button" data-scenario="itops">IT incident remediation</button>
+            <button class="scenario-tab" type="button" data-scenario="finance">Finance close package</button>
+          </div>
+          <div class="scenario-board">
+            <div>
+              <h3 id="scenario-title">Claims exception handling</h3>
+              <p class="muted" id="scenario-summary">Investigate an exception, gather records, reconcile policy rules, ask for approval when confidence is low, and produce a complete resolution packet.</p>
+              <div class="timeline" id="scenario-steps"></div>
+            </div>
+            <aside class="inspector" aria-label="Scenario operating signals">
+              <div class="inspector-title">
+                <h3>Operating profile</h3>
+                <span class="pill" id="scenario-fit">High fit</span>
+              </div>
+              <div class="bar-list" id="scenario-bars"></div>
+              <div>
+                <h3>Why this harness</h3>
+                <p class="muted" id="scenario-why">The work spans many systems, requires reasoning over incomplete evidence, and benefits from validation and approval checkpoints.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="harness-choice">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Harness decision guide</div>
+            <h2>Choose the right Copilot Studio harness</h2>
+          </div>
+          <p>Copilot Studio continues to support all three harnesses. The choice depends on whether the requirement is chat customization, rules-based conversation, or autonomous business-process execution.</p>
+        </div>
+        <div class="comparison">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Harness</th>
+                <th>Hero scenarios</th>
+                <th>Key features</th>
+                <th>Example</th>
+                <th>Pricing pattern</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Copilot Chat harness</strong></td>
+                <td>Customization of Microsoft 365 Copilot Chat.</td>
+                <td>Current chat models, connection to enterprise knowledge, and publishing to internal teams.</td>
+                <td>Employee onboarding agent that answers questions from SharePoint knowledge.</td>
+                <td>Consumption or included in eligible Microsoft 365 Copilot subscriptions, subject to licensing terms.</td>
+              </tr>
+              <tr>
+                <td><strong>Standard harness</strong></td>
+                <td>Internal or external rules-based chat.</td>
+                <td>Current chat models, repeatable rule-based topics, existing AI Prompt library, and publishing to employees or customers.</td>
+                <td>Onboarding agent that routes laptop requests through an approvals workflow.</td>
+                <td>Consumption or included in eligible Microsoft 365 Copilot subscriptions, subject to licensing terms.</td>
+              </tr>
+              <tr>
+                <td><strong>GitHub Copilot harness</strong></td>
+                <td>Autonomous business processes.</td>
+                <td>Latest chat and reasoning models, skills and memory, integrated AI workflows, agentic loop, deep reasoning, Work IQ integration, and publishing to internal teams or external customers.</td>
+                <td>Accounts payable agent that reads invoices, matches purchase orders, and routes exceptions for approvals.</td>
+                <td>Consumption-based usage for runtime and applicable maker experiences such as testing, evaluations, and natural language authoring.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="governance">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Enterprise operation</div>
+            <h2>Govern the harness like a business process runtime</h2>
+          </div>
+          <p>For customer deployment, govern the harness like a business-process runtime: know what agents exist, what tools they can call, what they cost, and where humans must approve.</p>
+        </div>
+        <div class="grid three">
+          <div class="signal-list">
+            <div class="signal">
+              <span class="signal-state"></span>
+              <div>
+                <h3>Inventory and ownership</h3>
+                <p class="signal-copy">Track agent purpose, owner, environment, harness selection, data sources, workflows, and deployment status.</p>
+              </div>
+            </div>
+            <div class="signal">
+              <span class="signal-state warn"></span>
+              <div>
+                <h3>Tool and connector scope</h3>
+                <p class="signal-copy">Review actions, external systems, agent handoffs, skills, and permission boundaries before production rollout.</p>
+              </div>
+            </div>
+          </div>
+          <div class="signal-list">
+            <div class="signal">
+              <span class="signal-state"></span>
+              <div>
+                <h3>Evaluation gates</h3>
+                <p class="signal-copy">Use workflow evals, test conversations, output checks, and regression suites as release gates.</p>
+              </div>
+            </div>
+            <div class="signal">
+              <span class="signal-state risk"></span>
+              <div>
+                <h3>Billing guardrails</h3>
+                <p class="signal-copy">Model choice, organizational context, tools, and runtime all affect usage-based cost; define budgets and alerts early.</p>
+              </div>
+            </div>
+          </div>
+          <div class="signal-list">
+            <div class="signal">
+              <span class="signal-state"></span>
+              <div>
+                <h3>Human approval points</h3>
+                <p class="signal-copy">Insert approvals for sensitive decisions, irreversible actions, external communications, and low-confidence outcomes.</p>
+              </div>
+            </div>
+            <div class="signal">
+              <span class="signal-state warn"></span>
+              <div>
+                <h3>Observability</h3>
+                <p class="signal-copy">Capture plans, tool calls, errors, retries, approvals, and final outputs for audit and continuous improvement.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="readiness">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Readiness planner</div>
+            <h2>Adoption sequence for a production pilot</h2>
+          </div>
+          <p>Use this path to move from executive alignment to a governed pilot that proves value without losing cost or risk control.</p>
+        </div>
+        <div class="decision-grid">
+          <div class="decision-card">
+            <strong>Week 1</strong>
+            <h3>Select candidate process</h3>
+            <p class="muted">Prioritize a process with multiple steps, multiple sources, measurable outcomes, and clear human approval boundaries.</p>
+          </div>
+          <div class="decision-card">
+            <strong>Week 2</strong>
+            <h3>Design harness loop</h3>
+            <p class="muted">Define instructions, tools, workflows, agent nodes, knowledge, validations, retry behavior, and escalation paths.</p>
+          </div>
+          <div class="decision-card">
+            <strong>Week 3</strong>
+            <h3>Run evals and cost review</h3>
+            <p class="muted">Test quality and runtime usage across happy paths, edge cases, missing data, tool failures, and approval gates.</p>
+          </div>
+          <div class="decision-card">
+            <strong>Week 4</strong>
+            <h3>Pilot with controls</h3>
+            <p class="muted">Deploy to a controlled audience, monitor tool calls and outcomes, collect feedback, and tune instructions and workflows.</p>
+          </div>
+          <div class="decision-card">
+            <strong>Scale gate</strong>
+            <h3>Operationalize</h3>
+            <p class="muted">Add ownership, telemetry, billing alerts, release gates, incident response, and lifecycle management.</p>
+          </div>
+          <div class="decision-card">
+            <strong>Executive proof</strong>
+            <h3>Report value</h3>
+            <p class="muted">Show cycle-time reduction, exception quality, automation rate, approval load, cost per completed case, and user satisfaction.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="resources">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Microsoft authoritative resources</div>
+            <h2>Official links to follow</h2>
+          </div>
+          <p>Use these Microsoft resources for the latest product, licensing, security, and governance details before finalizing a customer recommendation.</p>
+        </div>
+        <div class="grid three">
+          <article class="card">
+            <span class="card-number">1</span>
+            <h3>GitHub Copilot harness announcement</h3>
+            <p>Microsoft Tech Community post introducing the GitHub Copilot harness in Copilot Studio and explaining the three-harness model.</p>
+            <a href="https://techcommunity.microsoft.com/blog/copilot-studio-blog/more-powerful-agents-and-workflows-for-autonomous-business-processes-introducing/4542969" target="_blank" rel="noreferrer">Open announcement</a>
+          </article>
+          <article class="card">
+            <span class="card-number">2</span>
+            <h3>Microsoft Copilot Studio documentation</h3>
+            <p>Official Microsoft Learn landing page for Copilot Studio documentation, implementation guidance, and training resources.</p>
+            <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/" target="_blank" rel="noreferrer">Open documentation</a>
+          </article>
+          <article class="card">
+            <span class="card-number">3</span>
+            <h3>What is Copilot Studio?</h3>
+            <p>Overview of agents, workflows, tools, channels, and how Copilot Studio supports end-to-end business process automation.</p>
+            <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio" target="_blank" rel="noreferrer">Open overview</a>
+          </article>
+          <article class="card">
+            <span class="card-number">4</span>
+            <h3>Security and governance</h3>
+            <p>Microsoft guidance for data residency, DLP, runtime protection, governance controls, and secure agent deployment.</p>
+            <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance" target="_blank" rel="noreferrer">Open governance guidance</a>
+          </article>
+          <article class="card">
+            <span class="card-number">5</span>
+            <h3>Requirements, quotas, and limits</h3>
+            <p>Reference for Copilot Studio quotas, limits, environments, and capacity considerations that affect production planning.</p>
+            <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas" target="_blank" rel="noreferrer">Open quotas and limits</a>
+          </article>
+          <article class="card">
+            <span class="card-number">6</span>
+            <h3>Copilot Studio pricing</h3>
+            <p>Microsoft product page for current Copilot Studio packaging and pricing information.</p>
+            <a href="https://www.microsoft.com/microsoft-copilot/microsoft-copilot-studio#Pricing" target="_blank" rel="noreferrer">Open pricing page</a>
+          </article>
+          <article class="card">
+            <span class="card-number">7</span>
+            <h3>Copilot Studio estimator</h3>
+            <p>Microsoft estimator for modeling agent categories, users, traffic, knowledge grounding, workflows, and expected consumption.</p>
+            <a href="https://microsoft.github.io/copilot-studio-estimator/" target="_blank" rel="noreferrer">Open estimator</a>
+          </article>
+          <article class="card">
+            <span class="card-number">8</span>
+            <h3>Microsoft Agent 365 overview</h3>
+            <p>Overview of Microsoft Agent 365 as a control plane to observe, govern, and secure agents across the organization.</p>
+            <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/overview" target="_blank" rel="noreferrer">Open Agent 365 overview</a>
+          </article>
+          <article class="card">
+            <span class="card-number">9</span>
+            <h3>Microsoft Agents hub</h3>
+            <p>Microsoft Learn hub for agentic computing concepts, identity and access, orchestration, workflows, and trust guidance.</p>
+            <a href="https://learn.microsoft.com/en-us/agents/" target="_blank" rel="noreferrer">Open Agents hub</a>
+          </article>
+        </div>
+      </section>
+
+      <footer class="footer">
+        Customer-ready summary based on Microsoft Copilot Studio public guidance and linked Microsoft resources. Product capabilities, model availability, publishing options, and commercial terms can vary by tenant, region, and agreement; validate final details against current Microsoft documentation before making purchasing or deployment decisions.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const scenarios = {
+      claims: {
+        title: "Claims exception handling",
+        summary: "Investigate an exception, gather records, reconcile policy rules, ask for approval when confidence is low, and produce a complete resolution packet.",
+        fit: "High fit",
+        why: "The work spans many systems, requires reasoning over incomplete evidence, and benefits from validation and approval checkpoints.",
+        steps: [
+          ["Intake", "Classify the exception and identify required evidence."],
+          ["Investigate", "Query policy, customer history, attachments, and transaction records."],
+          ["Decide", "Compare findings against policy rules and confidence thresholds."],
+          ["Approve", "Route sensitive or low-confidence resolutions to a human reviewer."],
+          ["Close", "Generate the resolution packet and update systems of record."]
+        ],
+        bars: [
+          ["Process complexity", "92%"],
+          ["Tool orchestration", "88%"],
+          ["Human approval need", "64%"],
+          ["Eval importance", "90%"]
+        ]
+      },
+      itops: {
+        title: "IT incident remediation",
+        summary: "Diagnose a service issue, inspect telemetry, search known fixes, run approved remediation steps, validate recovery, and create the incident summary.",
+        fit: "High fit",
+        why: "Incident work benefits from a controlled loop: observe, hypothesize, act through approved tools, validate, retry, and document.",
+        steps: [
+          ["Detect", "Summarize alert context, impacted services, and severity."],
+          ["Diagnose", "Search logs, runbooks, change history, and dependency maps."],
+          ["Plan", "Select a safe remediation path with rollback criteria."],
+          ["Execute", "Call approved workflow actions and pause for risky operations."],
+          ["Validate", "Check telemetry recovery and produce a post-incident summary."]
+        ],
+        bars: [
+          ["Process complexity", "86%"],
+          ["Tool orchestration", "94%"],
+          ["Human approval need", "72%"],
+          ["Eval importance", "84%"]
+        ]
+      },
+      finance: {
+        title: "Finance close package",
+        summary: "Collect close inputs, reconcile variances, explain anomalies, prepare narrative outputs, and package evidence for finance review.",
+        fit: "Medium-high fit",
+        why: "The harness is useful when close work requires file analysis, evidence collection, repeatable validation, and reviewer-ready outputs.",
+        steps: [
+          ["Collect", "Gather spreadsheets, emails, approvals, and system exports."],
+          ["Reconcile", "Compare balances, thresholds, and variance explanations."],
+          ["Analyze", "Identify anomalies and missing evidence for follow-up."],
+          ["Package", "Generate close narrative, action list, and source references."],
+          ["Review", "Route exceptions to finance owners before final submission."]
+        ],
+        bars: [
+          ["Process complexity", "78%"],
+          ["Tool orchestration", "76%"],
+          ["Human approval need", "80%"],
+          ["Eval importance", "88%"]
+        ]
+      }
+    };
+
+    const stepContainer = document.querySelector("#scenario-steps");
+    const barContainer = document.querySelector("#scenario-bars");
+    const tabs = document.querySelectorAll(".scenario-tab");
+
+    function renderScenario(key) {
+      const scenario = scenarios[key];
+      document.querySelector("#scenario-title").textContent = scenario.title;
+      document.querySelector("#scenario-summary").textContent = scenario.summary;
+      document.querySelector("#scenario-fit").textContent = scenario.fit;
+      document.querySelector("#scenario-why").textContent = scenario.why;
+
+      stepContainer.innerHTML = scenario.steps
+        .map(([title, copy]) => `
+          <div class="timeline-card">
+            <span class="dot"></span>
+            <div>
+              <h3>${title}</h3>
+              <p>${copy}</p>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      barContainer.innerHTML = scenario.bars
+        .map(([label, value]) => `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${label}</span><strong>${value}</strong></div>
+            <div class="bar-shell"><div class="bar-fill" style="--value: ${value}"></div></div>
+          </div>
+        `)
+        .join("");
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        renderScenario(tab.dataset.scenario);
+      });
+    });
+
+    renderScenario("claims");
+  </script>
+</body>
+</html>
